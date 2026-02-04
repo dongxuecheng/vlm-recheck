@@ -23,8 +23,7 @@
     ```json
     {
       "image": "...", // Multipart/Form-Data
-      "task_name": "人员拥挤", // 例如 "crack_detection", "fire_detection"
-      "task_description": "检测图像中是否出现了人员拥挤。"
+      "task_name": "belt_foreign_object", // 例如 "crack_detection", "fire_detection"
     }
     ```
 -   **输出 Schema**：

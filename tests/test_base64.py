@@ -2,13 +2,13 @@ import requests
 import base64
 
 # 读取图片并转换为base64
-with open("test7.png", "rb") as f:
+with open("test26.png", "rb") as f:
     image_b64 = base64.b64encode(f.read()).decode()
 
 # 使用新接口格式
 data = {
     "image": image_b64,
-    "task_name": "belt_foreign_object",  # 从 config.yaml 中选择任务
+    "task_name": "belt_deviation",  # 从 config.yaml 中选择任务
 }
 
 response = requests.post("http://36.7.84.146:23576/api/v1/verify", json=data)

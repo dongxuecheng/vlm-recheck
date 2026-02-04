@@ -48,7 +48,7 @@ logs/
 
 # Images
 images/
-
+ALL_Frames/
 
 # OS
 .DS_Store

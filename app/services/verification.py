@@ -19,7 +19,7 @@ request_semaphore = asyncio.Semaphore(settings.MAX_CONCURRENT_REQUESTS)
 
 def save_image(image_b64: str, task_name: str) -> str:
     """
-    Save image to daily folder.
+    Save image to task-specific daily folder.
 
     Args:
         image_b64: Base64-encoded image data
@@ -31,18 +31,17 @@ def save_image(image_b64: str, task_name: str) -> str:
     # Decode base64
     image_bytes = base64.b64decode(image_b64)
 
-    # Create daily folder
+    # Create folder structure: images/{task_name}/{date}/
     today = datetime.now().strftime("%Y-%m-%d")
-    save_dir = Path(f"/app/images/{today}")
+    save_dir = Path(f"/app/images/{task_name}/{today}")
     save_dir.mkdir(parents=True, exist_ok=True)
 
     # Generate unique filename with timestamp
     timestamp = datetime.now().strftime("%H%M%S_%f")
-    save_path = save_dir / f"{task_name}_{timestamp}.jpg"
+    save_path = save_dir / f"{timestamp}.jpg"
 
     # Save image
     save_path.write_bytes(image_bytes)
-    logger.info(f"Image saved to: {save_path}")
 
     return str(save_path)
 
@@ -72,8 +71,9 @@ async def verify_image_task(image_b64: str, task_name: str) -> VerifyResponse:
 
     async with request_semaphore:
         try:
-            # Save image to daily folder
-            save_image(image_b64, task_name)
+            # Save image to task-specific daily folder
+            image_path = save_image(image_b64, task_name)
+            logger.info(f"Image saved: {image_path}")
 
             # Prepare messages with image
             messages = [
@@ -103,10 +103,16 @@ async def verify_image_task(image_b64: str, task_name: str) -> VerifyResponse:
 
             # Parse structured output
             content = response.choices[0].message.content
-            logger.info(f"VLM response: {content}")
-
             result = VerificationResult.model_validate_json(content)
-            logger.info(f"Verification completed: match={result.match}")
+
+            # Log complete verification result
+            logger.info(
+                f"Verification completed | "
+                f"Task: {task_display_name} | "
+                f"Image: {image_path} | "
+                f"Match: {result.match} | "
+                f"Reason: {result.reason}"
+            )
 
         except Exception as e:
             logger.error(f"Verification failed: {str(e)}")
