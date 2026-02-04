@@ -6,6 +6,9 @@ services:
       - "23576:8000"
     env_file:
       - .env
+    environment:
+      # 1. 设置环境变量，Python 和大多数 Linux 程序会优先读取这个
+      - TZ=Asia/Shanghai
     volumes:
       - ./logs:/app/logs
     logging:
