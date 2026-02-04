@@ -51,7 +51,6 @@ def setup_logging() -> None:
         level=settings.LOG_LEVEL,
         rotation="00:00",  # Rotate at midnight
         retention="30 days",  # Keep logs for 30 days
-        compression="zip",  # Compress rotated logs
         encoding="utf-8",
     )
 

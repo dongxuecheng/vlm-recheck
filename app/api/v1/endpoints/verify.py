@@ -1,6 +1,7 @@
 """Verification endpoint for image-task matching."""
 
-from fastapi import APIRouter, HTTPException, File, Form, UploadFile
+from fastapi import APIRouter, HTTPException, Form
+from pydantic import BaseModel, Field
 from loguru import logger
 from app.schemas.response import VerifyResponse
 from app.services.verification import verify_image_task
@@ -9,24 +10,25 @@ from app.exceptions import VLMServiceError
 router = APIRouter()
 
 
+class VerifyRequest(BaseModel):
+    """Verification request model."""
+
+    image: str = Field(..., description="Base64-encoded image data")
+    task_name: str = Field(..., description="Task identifier from config.yaml")
+
+
 @router.post(
     "/verify", response_model=VerifyResponse, summary="Verify image-task match"
 )
-async def verify(
-    image: UploadFile = File(..., description="Image file to verify"),
-    task_description: str = Form(
-        ..., min_length=1, max_length=500, description="Task description"
-    ),
-) -> VerifyResponse:
+async def verify(request: VerifyRequest) -> VerifyResponse:
     """
     Verify if an image matches the given task using VLM.
 
-    This endpoint receives an image file along with a task description,
+    This endpoint receives a base64-encoded image and task name,
     then uses the Qwen3-VL model to determine if the image content matches the task.
 
     Args:
-        image: Uploaded image file
-        task_description: Detailed description of the task
+        request: Verification request with base64 image and task_name
 
     Returns:
         VerifyResponse with match result, reason, and processing time
@@ -35,8 +37,8 @@ async def verify(
         HTTPException: If validation fails or VLM service is unavailable
     """
     try:
-        logger.info(f"Received verification request: {task_description[:50]}...")
-        result = await verify_image_task(image, task_description)
+        logger.info(f"Received verification request for task: {request.task_name}")
+        result = await verify_image_task(request.image, request.task_name)
         return result
 
     except VLMServiceError as e:

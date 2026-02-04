@@ -2,12 +2,17 @@ FROM python:3.12-slim
 
 WORKDIR /app
 
-# Copy dependency files and install
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-
-# Copy application code
-COPY ./app ./app
+# Install dependencies directly
+RUN pip install --no-cache-dir \
+    fastapi \
+    uvicorn[standard] \
+    openai \
+    pydantic \
+    pydantic-settings \
+    loguru \
+    httpx \
+    python-multipart \
+    pyyaml
 
 # Set environment variables
 ENV PYTHONUNBUFFERED=1 \

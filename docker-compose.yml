@@ -10,8 +10,10 @@ services:
       # 1. 设置环境变量，Python 和大多数 Linux 程序会优先读取这个
       - TZ=Asia/Shanghai
     volumes:
+      - ./app:/app/app
       - ./logs:/app/logs
       - ./images:/app/images
+      - ./config.yaml:/app/config.yaml:ro
     logging:
       driver: "json-file"
       options:
