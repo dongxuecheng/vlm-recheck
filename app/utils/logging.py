@@ -44,13 +44,13 @@ def setup_logging() -> None:
         colorize=True,
     )
 
-    # Add file handler for persistent logging
+    # Add file handler for persistent logging (daily rotation)
     logger.add(
-        "/app/logs/vlm-recheck.log",
+        "/app/logs/vlm-recheck_{time:YYYY-MM-DD}.log",
         format="{time:YYYY-MM-DD HH:mm:ss.SSS} | {level: <8} | {name}:{function}:{line} - {message}",
         level=settings.LOG_LEVEL,
-        rotation="50 MB",  # Rotate when file reaches 50MB
-        retention="7 days",  # Keep logs for 7 days
+        rotation="00:00",  # Rotate at midnight
+        retention="30 days",  # Keep logs for 30 days
         compression="zip",  # Compress rotated logs
         encoding="utf-8",
     )

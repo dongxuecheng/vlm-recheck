@@ -3,6 +3,8 @@
 import asyncio
 import time
 import base64
+from datetime import datetime
+from pathlib import Path
 from fastapi import UploadFile
 from loguru import logger
 from app.clients import vlm_client
@@ -14,6 +16,34 @@ from app.utils.prompts import build_verification_prompt
 # Semaphore for concurrency control
 settings = get_settings()
 request_semaphore = asyncio.Semaphore(settings.MAX_CONCURRENT_REQUESTS)
+
+
+async def save_image(image_bytes: bytes, filename: str) -> str:
+    """
+    Save image to daily folder.
+
+    Args:
+        image_bytes: Image file bytes
+        filename: Original filename
+
+    Returns:
+        Saved file path
+    """
+    # Create daily folder
+    today = datetime.now().strftime("%Y-%m-%d")
+    save_dir = Path(f"/app/images/{today}")
+    save_dir.mkdir(parents=True, exist_ok=True)
+
+    # Generate unique filename with timestamp
+    timestamp = datetime.now().strftime("%H%M%S_%f")
+    ext = Path(filename).suffix or ".jpg"
+    save_path = save_dir / f"{timestamp}{ext}"
+
+    # Save image
+    save_path.write_bytes(image_bytes)
+    logger.info(f"Image saved to: {save_path}")
+
+    return str(save_path)
 
 
 async def verify_image_task(image: UploadFile, task_description: str) -> VerifyResponse:
@@ -40,6 +70,9 @@ async def verify_image_task(image: UploadFile, task_description: str) -> VerifyR
             image_bytes = await image.read()
             image_b64 = base64.b64encode(image_bytes).decode("utf-8")
 
+            # Save image to daily folder
+            await save_image(image_bytes, image.filename or "image.jpg")
+
             # Build prompt
             prompt = build_verification_prompt(task_description)
 
@@ -65,7 +98,7 @@ async def verify_image_task(image: UploadFile, task_description: str) -> VerifyR
                 extra_body={
                     "guided_json": VerificationResult.model_json_schema(),
                 },
-                temperature=0.1,
+                temperature=0,
                 max_tokens=512,
             )
 

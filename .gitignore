@@ -46,6 +46,10 @@ htmlcov/
 *.log
 logs/
 
+# Images
+images/
+
+
 # OS
 .DS_Store
 Thumbs.db
